@@ -1,6 +1,8 @@
 ![workflow badge](https://github.com/lmaran/subiecte-matematica/actions/workflows/build-and-test.yml/badge.svg)
 
-# Dev
+Subiecte Matematica
+
+**Dev:**
 
 The application uses PostgreSQL. Configure `POSTGRES_HOST`, `POSTGRES_PORT`,
 `POSTGRES_DB_NAME`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` in `.env`.
