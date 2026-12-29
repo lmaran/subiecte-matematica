@@ -2,9 +2,11 @@ import express from "express";
 import config from "./config.js";
 
 const app = express();
-// const port = 1420;
-
 const port = config.port;
+
+app.get("/health", (_req, res) => {
+  res.sendStatus(200);
+});
 
 app.get("/", (req, res) => {
   res.send("Hello world!");

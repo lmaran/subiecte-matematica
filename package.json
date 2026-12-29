@@ -6,7 +6,12 @@
   "main": "index.js",
   "scripts": {
     "dev": "tsx watch --clear-screen=false --env-file=.env --exclude=**/node_modules/** --exclude=**/dist/** src/server.ts",
-    "start": "node src/server.js",
+    "build": "npm run clean && tsc && npm run copy-assets && npm run verify-assets",
+    "start": "node --env-file=.env dist/server.js",
+    "clean": "node ./scripts/cmd-clean.js",
+    "copy-assets": "node ./scripts/cmd-copy-assets.js",
+    "verify-assets": "node ./scripts/cmd-verify-assets.js",
+    "test:assets": "node --test tests/assets/*.check.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "dependencies": {

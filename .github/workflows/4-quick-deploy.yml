@@ -1,0 +1,499 @@
+# Fără teste, fără release copiat în Github, cu versiune de forma v99.0.x.
+name: Quick Deploy
+
+on:
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: production-deploy
+    cancel-in-progress: false
+
+jobs:
+    deploy:
+        name: Quick Deploy to Production
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+
+        environment:
+            name: production
+            url: https://subiecte-matematica.ro
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v7
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: "26.13.1"
+                  cache: "npm"
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Build
+              run: npm run build
+
+            - name: Verify source and built browser assets
+              run: npm run test:assets
+
+            - name: Calculate deployment version
+              id: version
+              env:
+                  WORKFLOW_RUN_NUMBER: ${{ github.run_number }}
+              run: |
+                  set -euo pipefail
+
+                  # Quick-deploy versions use the reserved v99.0.x range.
+                  VERSION="v99.0.${WORKFLOW_RUN_NUMBER}"
+
+                  echo "Deployment version: $VERSION"
+
+                  npm version "${VERSION#v}" --no-git-tag-version
+
+                  echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+            - name: Create release-info.json
+              env:
+                  WORKFLOW_RUN_NUMBER: ${{ github.run_number }}
+                  COMMIT_SHA: ${{ github.sha }}
+                  BRANCH_NAME: ${{ github.ref_name }}
+                  RELEASE_VERSION: ${{ steps.version.outputs.version }}
+              run: |
+                  node <<'EOF'
+                  const fs = require("node:fs");
+
+                  const releaseInfo = {
+                      workflowRunNumber: Number(process.env.WORKFLOW_RUN_NUMBER),
+                      commit: process.env.COMMIT_SHA,
+                      branch: process.env.BRANCH_NAME,
+                      version: process.env.RELEASE_VERSION,
+                      releasedAt: new Date().toISOString()
+                  };
+
+                  fs.writeFileSync(
+                      "release-info.json",
+                      `${JSON.stringify(releaseInfo, null, 4)}\n`
+                  );
+                  EOF
+
+            - name: Display release-info.json
+              run: cat release-info.json
+
+            - name: Prepare deployment artifact
+              run: |
+                  set -euo pipefail
+
+                  rm -rf release
+                  mkdir -p release
+
+                  cp -R dist release/
+                  cp package.json release/
+                  cp package-lock.json release/
+                  cp release-info.json release/
+                  mkdir -p release/scripts
+                  cp scripts/cmd-verify-assets.js release/scripts/
+
+                  cd release
+
+                  npm ci --omit=dev
+                  npm run verify-assets
+
+            - name: Create deployment archive
+              env:
+                  RELEASE_VERSION: ${{ steps.version.outputs.version }}
+              run: |
+                  set -euo pipefail
+
+                  cd release
+
+                  zip -qr "../subiecte-matematica-${RELEASE_VERSION}.zip" .
+
+            - name: Verify deployment archive
+              env:
+                  RELEASE_VERSION: ${{ steps.version.outputs.version }}
+              run: |
+                  set -euo pipefail
+
+                  ZIP="subiecte-matematica-${RELEASE_VERSION}.zip"
+
+                  if [ ! -f "$ZIP" ]; then
+                      echo "::error::Deployment archive not found: $ZIP"
+                      exit 1
+                  fi
+
+                  echo "Deployment archive:"
+                  ls -lh "$ZIP"
+
+            - name: Configure SSH agent
+              uses: webfactory/ssh-agent@v0.10.0
+              with:
+                  ssh-private-key: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}
+
+            - name: Configure SSH known hosts
+              env:
+                  SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS }}
+              run: |
+                  mkdir -p ~/.ssh
+                  chmod 700 ~/.ssh
+
+                  printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+                  chmod 644 ~/.ssh/known_hosts
+
+            - name: Upload deployment artifact
+              env:
+                  SERVER_HOST: ${{ secrets.DEPLOY_SERVER_HOST }}
+                  SERVER_USER: ${{ secrets.DEPLOY_SERVER_USER }}
+                  RELEASE_VERSION: ${{ steps.version.outputs.version }}
+              run: |
+                  scp \
+                      -o StrictHostKeyChecking=yes \
+                      -o ConnectTimeout=10 \
+                      -o ServerAliveInterval=15 \
+                      -o ServerAliveCountMax=3 \
+                      "subiecte-matematica-${RELEASE_VERSION}.zip" \
+                      "${SERVER_USER}@${SERVER_HOST}:/tmp/subiecte-matematica-${RELEASE_VERSION}.zip"
+
+            - name: Deploy on server
+              env:
+                  SERVER_HOST: ${{ secrets.DEPLOY_SERVER_HOST }}
+                  SERVER_USER: ${{ secrets.DEPLOY_SERVER_USER }}
+                  RELEASE_VERSION: ${{ steps.version.outputs.version }}
+              run: |
+                  ssh \
+                      -o StrictHostKeyChecking=yes \
+                      -o ConnectTimeout=10 \
+                      -o ServerAliveInterval=15 \
+                      -o ServerAliveCountMax=3 \
+                      "${SERVER_USER}@${SERVER_HOST}" \
+                      "RELEASE_VERSION='${RELEASE_VERSION}' bash -s" <<'REMOTE_SCRIPT'
+                  set -Eeuo pipefail
+
+                  APP_ROOT="/opt/subiecte-matematica"
+                  RELEASES_DIR="$APP_ROOT/releases"
+                  SHARED_DIR="$APP_ROOT/shared"
+                  CURRENT_LINK="$APP_ROOT/current"
+
+                  RELEASE_VERSION="${RELEASE_VERSION}"
+                  ZIP_FILE="/tmp/subiecte-matematica-${RELEASE_VERSION}.zip"
+                  RELEASE_DIR="$RELEASES_DIR/$RELEASE_VERSION"
+                  TEMP_DIR="$RELEASES_DIR/.${RELEASE_VERSION}.tmp"
+
+                  cleanup() {
+                      rm -f "$ZIP_FILE"
+                      rm -rf "$TEMP_DIR"
+                  }
+
+                  trap cleanup EXIT
+
+                  on_error() {
+                      local status=$?
+
+                      echo ""
+                      echo "========================================"
+                      echo "DEPLOYMENT ERROR"
+                      echo "========================================"
+                      echo "Command: $BASH_COMMAND"
+                      echo "Line: ${BASH_LINENO[0]}"
+                      echo "Exit code: $status"
+                      echo "========================================"
+
+                      exit "$status"
+                  }
+
+                  trap on_error ERR
+
+                  wait_for_health() {
+                      local HEALTHY=false
+
+                      echo "Waiting for application health..."
+
+                      for i in $(seq 1 5); do
+                          if curl \
+                              --fail \
+                              --silent \
+                              --show-error \
+                              --max-time 2 \
+                              http://127.0.0.1:1424/health \
+                              >/dev/null; then
+
+                              HEALTHY=true
+                              echo "Application is healthy."
+                              break
+                          fi
+
+                          echo "Health check attempt $i/5 failed. Waiting..."
+
+                          sleep 2
+                      done
+
+                      if [ "$HEALTHY" != "true" ]; then
+                          return 1
+                      fi
+                  }
+
+                  show_service_diagnostics() {
+                      echo "========================================"
+                      echo "Systemd service status"
+                      echo "========================================"
+
+                      sudo systemctl status subiecte-matematica --no-pager || true
+
+                      echo ""
+                      echo "========================================"
+                      echo "Recent systemd journal"
+                      echo "========================================"
+
+                      sudo journalctl \
+                          -u subiecte-matematica \
+                          -n 100 \
+                          --no-pager || true
+                  }
+
+                  echo "========================================"
+                  echo "Quick deploying $RELEASE_VERSION"
+                  echo "========================================"
+
+                  if [ ! -f "$ZIP_FILE" ]; then
+                      echo "ERROR: Deployment archive does not exist: $ZIP_FILE"
+                      exit 1
+                  fi
+
+                  if [ -e "$RELEASE_DIR" ]; then
+                      echo "ERROR: Release already exists: $RELEASE_DIR"
+                      exit 1
+                  fi
+
+                  mkdir -p "$RELEASES_DIR"
+                  mkdir -p "$SHARED_DIR/logs"
+
+                  PREVIOUS_RELEASE=""
+
+                  if [ -L "$CURRENT_LINK" ]; then
+                      PREVIOUS_RELEASE=$(basename "$(readlink -f "$CURRENT_LINK")")
+                  fi
+
+                  echo "Previous release: ${PREVIOUS_RELEASE:-none}"
+
+                  rm -rf "$TEMP_DIR"
+                  mkdir -p "$TEMP_DIR"
+
+                  echo "Extracting deployment archive..."
+
+                  if ! unzip -q "$ZIP_FILE" -d "$TEMP_DIR"; then
+                      echo "ERROR: Failed to extract deployment archive: $ZIP_FILE"
+                      exit 1
+                  fi
+
+                  echo "Deployment archive extracted successfully."
+
+                  echo "Validating deployment..."
+
+                  if [ ! -f "$TEMP_DIR/package.json" ]; then
+                      echo "ERROR: Missing required file: package.json"
+                      exit 1
+                  fi
+
+                  if [ ! -f "$TEMP_DIR/package-lock.json" ]; then
+                      echo "ERROR: Missing required file: package-lock.json"
+                      exit 1
+                  fi
+
+                  if [ ! -f "$TEMP_DIR/release-info.json" ]; then
+                      echo "ERROR: Missing required file: release-info.json"
+                      exit 1
+                  fi
+
+                  if [ ! -f "$TEMP_DIR/dist/server.js" ]; then
+                      echo "ERROR: Missing required file: dist/server.js"
+                      exit 1
+                  fi
+
+                  if [ ! -d "$TEMP_DIR/node_modules" ]; then
+                      echo "ERROR: Missing required directory: node_modules"
+                      exit 1
+                  fi
+
+                  node "$TEMP_DIR/scripts/cmd-verify-assets.js" "$TEMP_DIR"
+
+                  DEPLOYMENT_VERSION=$(
+                      node --input-type=module -e \
+                          "import fs from 'node:fs'; console.log(JSON.parse(fs.readFileSync('$TEMP_DIR/release-info.json', 'utf8')).version)"
+                  )
+
+                  if [ "$DEPLOYMENT_VERSION" != "$RELEASE_VERSION" ]; then
+                      echo "ERROR: Deployment version mismatch."
+                      echo "Expected: $RELEASE_VERSION"
+                      echo "Found:    $DEPLOYMENT_VERSION"
+                      exit 1
+                  fi
+
+                  echo "Deployment version verified: $DEPLOYMENT_VERSION"
+
+                  if [ ! -f "$SHARED_DIR/.env" ]; then
+                      echo "ERROR: Required environment file does not exist: $SHARED_DIR/.env"
+                      exit 1
+                  fi
+
+                  ln -sfn "$SHARED_DIR/.env" "$TEMP_DIR/.env"
+                  ln -sfn "$SHARED_DIR/logs" "$TEMP_DIR/logs"
+
+                  echo "Deployment validation completed successfully."
+
+                  echo "Installing deployment directory..."
+
+                  mv "$TEMP_DIR" "$RELEASE_DIR"
+
+                  echo "Switching current symlink atomically..."
+
+                  ln -s "releases/$RELEASE_VERSION" "$APP_ROOT/current.new"
+                  mv -Tf "$APP_ROOT/current.new" "$CURRENT_LINK"
+
+                  echo "Current release:"
+                  readlink -f "$CURRENT_LINK"
+
+                  echo "Restarting systemd service..."
+
+                  sudo systemctl restart subiecte-matematica
+
+                  if ! wait_for_health; then
+                      echo "Health check failed."
+
+                      echo "========================================"
+                      echo "Application diagnostics"
+                      echo "========================================"
+
+                      show_service_diagnostics
+
+                      echo ""
+                      echo "========================================"
+                      echo "Attempting rollback..."
+                      echo "========================================"
+
+                      if [ -n "$PREVIOUS_RELEASE" ] && \
+                         [ -d "$RELEASES_DIR/$PREVIOUS_RELEASE" ]; then
+
+                          echo "Rolling back to: $PREVIOUS_RELEASE"
+
+                          ln -s "releases/$PREVIOUS_RELEASE" \
+                              "$APP_ROOT/current.rollback"
+
+                          mv -Tf \
+                              "$APP_ROOT/current.rollback" \
+                              "$CURRENT_LINK"
+
+                          echo "Restarting systemd service after rollback..."
+
+                          sudo systemctl restart subiecte-matematica
+
+                          if wait_for_health; then
+                              echo "Rollback health check passed."
+                              echo "Rollback completed successfully."
+                              echo "Failed release has been preserved for investigation:"
+                              echo "$RELEASE_DIR"
+                              echo "Current release:"
+                              readlink -f "$CURRENT_LINK"
+                          else
+                              echo "Rollback health check failed."
+
+                              echo "========================================"
+                              echo "Rollback diagnostics"
+                              echo "========================================"
+
+                              show_service_diagnostics
+
+                              echo "Rollback failed."
+                              echo "Failed release has been preserved:"
+                              echo "$RELEASE_DIR"
+
+                              exit 1
+                          fi
+
+                      else
+                          echo "No previous release available for rollback."
+                      fi
+
+                      exit 1
+                  fi
+
+                  CURRENT_RELEASE=$(basename "$(readlink -f "$CURRENT_LINK")")
+
+                  echo "========================================"
+                  echo "Cleaning old releases..."
+                  echo "========================================"
+
+                  mapfile -t RELEASES < <(
+                      find "$RELEASES_DIR" \
+                          -mindepth 1 \
+                          -maxdepth 1 \
+                          -type d \
+                          -printf '%f\n' |
+                      while read -r release; do
+                          if [[ "$release" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                              echo "$release"
+                          fi
+                      done |
+                      sort -V
+                  )
+
+                  RELEASE_COUNT="${#RELEASES[@]}"
+
+                  echo "Installed release count: $RELEASE_COUNT"
+                  echo "Current release: $CURRENT_RELEASE"
+
+                  if [ "$RELEASE_COUNT" -gt 7 ]; then
+                      DELETE_COUNT=$((RELEASE_COUNT - 7))
+
+                      for RELEASE_TO_DELETE in "${RELEASES[@]:0:$DELETE_COUNT}"; do
+                          if [ "$RELEASE_TO_DELETE" = "$CURRENT_RELEASE" ]; then
+                              echo "Keeping current release: $RELEASE_TO_DELETE"
+                              continue
+                          fi
+
+                          echo "Removing old release: $RELEASE_TO_DELETE"
+                          rm -rf "$RELEASES_DIR/$RELEASE_TO_DELETE"
+                      done
+                  fi
+
+                  echo "========================================"
+                  echo "Quick deployment completed successfully."
+                  echo "========================================"
+
+                  echo "Current release:"
+                  readlink -f "$CURRENT_LINK"
+
+                  echo ""
+                  echo "Installed releases:"
+
+                  find "$RELEASES_DIR" \
+                      -mindepth 1 \
+                      -maxdepth 1 \
+                      -type d \
+                      -printf '%f\n' |
+                      while read -r release; do
+                          if [[ "$release" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                              echo "$release"
+                          fi
+                      done |
+                      sort -V
+
+                  REMOTE_SCRIPT
+
+            - name: Deployment summary
+              env:
+                  RELEASE_VERSION: ${{ steps.version.outputs.version }}
+                  COMMIT_SHA: ${{ github.sha }}
+              run: |
+                  echo "## Quick deployment completed" >> "$GITHUB_STEP_SUMMARY"
+                  echo "" >> "$GITHUB_STEP_SUMMARY"
+                  echo "**Version:** $RELEASE_VERSION" >> "$GITHUB_STEP_SUMMARY"
+                  echo "**Commit:** \`$COMMIT_SHA\`" >> "$GITHUB_STEP_SUMMARY"
+                  echo "**Environment:** production" >> "$GITHUB_STEP_SUMMARY"
+
+            - name: Cleanup SSH
+              if: ${{ always() }}
+              run: |
+                  rm -f ~/.ssh/known_hosts
