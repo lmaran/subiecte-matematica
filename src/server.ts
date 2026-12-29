@@ -13,7 +13,7 @@ app.get("/health", (_req, res) => {
 
 // Deployment Check
 app.get("/check", (_req, res) => {
-  res.send("docupedia-blue-production");
+  res.send("subiecte-matematica-blue-production");
 });
 
 app.get("/", (req, res) => {
