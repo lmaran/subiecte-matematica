@@ -1,0 +1,183 @@
+<style>
+    .navbar {
+        border-bottom: 1px solid #E5E9EF;
+    }
+</style>
+
+{{!-- no sections (head/script) in partials as handlebars doesn't support more that 2 similar sections on the same page
+if 2 similar sections are used, the last one will override the first one --}}
+
+
+{{!-- <p>{{toJSON @root}}</p> --}}
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white hide-on-print">
+    <div class="container-fluid">
+        <a class="navbar-brand pt-0 pb-0" href="/"><img src='/shared/images/docupedia-logo-square.png' width="37">
+            Subiecte matematică</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+
+            <ul class="navbar-nav">
+
+                <li class="nav-item d-flex align-items-center pe-2">
+                    <span class="badge bg-warning bg-opacity-25 text-dark border border-warning fw-normal px-3 py-2">
+                        Versiune beta
+                    </span>
+                </li>
+
+                {{#if @root.user}}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="/admin" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        SuperAdmin
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/admin/organizatii">Organizații</a></li>
+                        <li><a class="dropdown-item" href="/admin/utilizatori">Utilizatori</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/release-info">Release info</a></li>
+                    </ul>
+                </li>
+                {{/if}}
+
+                {{#if @root.user}}
+                {{#if @root.currentOrganizationSlug}}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="/admin" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Admin
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/{{@root.currentOrganizationSlug}}/utilizatori">Utilizatori</a></li>
+                        <li><a class="dropdown-item" href="/{{@root.currentOrganizationSlug}}/echipe">Echipe</a></li>
+                        <li><a class="dropdown-item" href="/{{@root.currentOrganizationSlug}}/roluri">Roluri</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/{{@root.currentOrganizationSlug}}/exercitii">Exerciții</a></li>
+                        <li><a class="dropdown-item" href="/{{@root.currentOrganizationSlug}}/lectii">Lecții</a></li>
+                        <li><a class="dropdown-item" href="/{{@root.currentOrganizationSlug}}/fise">Fișe</a></li>
+                        <li><a class="dropdown-item" href="/{{@root.currentOrganizationSlug}}/fisiere">Fișiere</a></li>
+                        {{!-- <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/release-info">Release info</a></li> --}}
+                    </ul>
+                </li>
+                {{/if}}
+                {{/if}}
+
+            </ul>
+
+            <!-- Select aligned to right -->
+            <span class="navbar-nav ms-auto">
+                
+                {{#if userOrganizationsOptions.length}}
+                <form id="organizationForm" class="d-flex align-items-center">
+                    <input type="hidden" name="currentUrl" value="{{@root.currentUrl}}">
+                    <select name="userOrganizationsOptions" class="form-select" id="organizationSelect">
+                        {{#each userOrganizationsOptions}}
+                        <option value="{{value}}" {{#if selected}}selected{{/if}}>{{text}}</option>
+                        {{/each}}
+                    </select>
+                </form>
+                {{/if}}
+
+                <ul class="navbar-nav">
+
+                    {{#if @root.user}}
+                    {{!-- We hide it by default in order to avoid flickering --}}
+                    <li id="cart-li" class="nav-item dropdown d-none">
+                        <a class="nav-link dropdown-toggle d-inline" href="#" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span id="cart-span" class="position-relative me-2 d-inline-block">
+                                <i class="fs-4 bi bi-bag"></i>
+                                <span id="cart-badge" class="position-absolute top-0 badge rounded-pill bg-danger hide-on-empty-cart" style="left:12px"></span>
+                            </span>Exerciții</a>
+
+                        <ul id="cart-menu-ul" class="dropdown-menu">
+                            {{!-- insert items here with javascript --}}
+                            <li class="hide-on-empty-cart"><hr class="dropdown-divider"></li>
+                            {{!-- <li class="hide-on-empty-cart"><a id="create-new-sheet" class="dropdown-item" href="#">Adaugă la o fișă nouă</a></li> --}}
+                            <li class="hide-on-empty-cart"><span class="dropdown-item" type="button" onclick="alert('Mergi la lecția dorită, apoi folosește butonul <Crează o fișă>.')">Adaugă la o fișă nouă</span></li>
+                            <li class="hide-on-empty-cart"><span class="dropdown-item" type="button" onclick="alert('Mergi la fișa dorită, apoi folosește butonul <Adaugă din coș>.')">Adaugă la o fișă existentă</span></li>
+                            <li class="hide-on-empty-cart"><hr class="dropdown-divider"></li>
+                            <li><span id="clear-cart" type="button" class="dropdown-item">Golește coșul</span></li> 
+                        </ul>
+                    </li>
+                    {{/if}}
+
+                    {{#if @root.user}}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="/" id="navbarDropdown" role="button"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                            <!--<img src='//www.gravatar.com/avatar/6f137572059f8c0f23363e8678d7a795' width="20" height="20">-->
+                            {{@root.user.firstName}} {{@root.user.lastName}}
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                            <li><a class="dropdown-item" href="/organizatii">Organizații</a></li>
+                            {{#if @root.userOrganizations.length}}
+                            <li><hr class="dropdown-divider"></li>
+                            {{#each @root.userOrganizations}}
+                            <li>
+                                <a class="dropdown-item d-flex justify-content-between align-items-center" href="{{url}}">
+                                    <span>{{name}}</span>
+                                    {{#if isActive}}
+                                    <i class="bi bi-check2 text-success" aria-label="Organizație activă"></i>
+                                    {{/if}}
+                                </a>
+                            </li>
+                            {{/each}}
+                            {{/if}}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/schimba-parola">Schimbă parola</a></li>
+                            <li><a class="dropdown-item" href="/am-uitat-parola">Resetează parola</a></li>
+                            <li>
+                                {{!-- Recomandarea este să folosești /deconectare pe POST, nu pe GET --}}
+                                {{!-- <a class="dropdown-item" href="/deconectare{{#if @root.isNotRootPath}}?redirect_uri={{@root.redirectUri}}{{/if}}">Logout</a> --}}        
+                                <span class="dropdown-item" role="button" onclick="document.getElementById('logout-form').submit(); return false;">Logout</span>
+                            </li>
+                        </ul>
+                    </li>
+                    {{else}}
+                    <li class="nav-item">
+                        <a class="nav-link" href="/inregistrare">Cont nou</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                            href="/autentificare{{#if @root.isNotRootPath}}?redirect_uri={{@root.redirectUri}}{{/if}}">Login</a>
+                    </li>
+                    {{/if}}
+                </ul>
+            </span>
+
+        </div>
+    </div>
+</nav>
+
+<form id="logout-form" action="/deconectare{{#if @root.isNotRootPath}}?redirect_uri={{@root.redirectUri}}{{/if}}" method="POST" style="display: none;">
+    <input type="hidden" name="_csrf" value="{{@root.csrfToken}}">
+</form>
+
+<script>
+  const organizationSelect = document.getElementById('organizationSelect');
+
+  // Load saved organization from localStorage
+  //const savedOrganization = localStorage.getItem('currentOrganization');
+  //if (savedOrganization) {
+  //  organizationSelect.value = savedOrganization;
+  //}
+
+  {{!-- // Save organization when user changes selection
+  organizationSelect.addEventListener('change', (e) => {
+    const baseUrl = window.location.origin;
+    let redirectUrl = `${baseUrl}/organizatii/${e.target.value}`;
+    //alert(window.location.pathname);
+
+    // if(window.location.pathname.includes("/cursuri")) redirectUrl +="/cursuri";
+    const path = window.location.pathname;
+    const checks = ["cursuri", "lectii", "exercitii", "fise"];
+    if (checks.some(x => path.includes(x))) redirectUrl += "/cursuri";
+
+    window.location.href = redirectUrl;
+    //localStorage.setItem('currentOrganization', e.target.value);
+    //console.log('Selected organization saved:', e.target.value);
+  }); --}}
+</script>

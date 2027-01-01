@@ -2,6 +2,7 @@
 import { Router } from "express";
 
 // From Web
+import { homeController } from "#web/features/home/home.controller.js";
 // import { authRoutes } from "#web/routes/auth.route.js";
 // import { userProfileRoutes } from "#web/routes/user-profile.route.js";
 // import { organizationRoutes, organizationFallbackRoutes } from "#web/routes/organization.route.js";
@@ -16,15 +17,14 @@ import { Router } from "express";
 // import { sheetRoutes } from "#web/routes/sheet.route.js";
 // import { fileRoutes } from "#web/routes/file.route.js";
 // import { homeCreateOrganizationController } from "#web/controllers/home/home-create-organization.controller.js";
-// import { homePageController } from "#web/controllers/home/home-page.controller.js";
 // import { releaseInfoController } from "#web/controllers/release-info.controller.js";
 // import { requireAuth } from "#web/middlewares/require-auth.middleware.js";
 // import { markdownRoutes } from "#web/routes/markdown.route.js";
 
 const router = Router();
 
-// // Home
-// router.get("/", homePageController.getHomePage);
+// Home
+router.get("/", homeController.getHomePage);
 // router.post("/", requireAuth(), homeCreateOrganizationController.createOrganizationPost);
 
 // // Release Info

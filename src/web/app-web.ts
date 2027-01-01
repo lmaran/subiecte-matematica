@@ -4,8 +4,8 @@ import express from "express";
 import path from "node:path";
 
 // From Web
-// import { configureHandlebars } from "#web/handlebars.config.js";
-import webRoutes from "#web/routes/web.route.js";
+import { configureHandlebars } from "#web/handlebars.config.js";
+import webRoutes from "#src/web/web.route.js";
 // import { validateCsrfToken } from "#web/middlewares/validate-csrf-token.middleware.js";
 // import { setContext } from "#web/middlewares/set-context.middleware.js";
 // import { setCsrfToken } from "#web/middlewares/set-csrf-token.middleware.js";
@@ -16,7 +16,7 @@ const app = express();
 
 // VIEW ENGINE (Handlebars)
 //
-// configureHandlebars(app);
+configureHandlebars(app);
 
 //
 // STATIC (CSS, JS, imagini) - nu vrei autentificare aici, nici CSRF

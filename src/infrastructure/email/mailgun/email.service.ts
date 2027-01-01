@@ -1,5 +1,5 @@
 // From Web
-import { escapeHelper } from "#web/helpers/escape.helper.js";
+import { escapeHelper } from "#src/web/shared/helpers/escape.helper.js";
 
 // From Infrastructure
 import { getMailgunClient } from "#infrastructure/email/mailgun/mailgun.client.js";

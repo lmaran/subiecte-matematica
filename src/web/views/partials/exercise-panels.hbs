@@ -1,0 +1,25 @@
+{{#if hintsPreview}}
+    <div class="hints-div d-none mt-2" data-total-hints="{{hintsPreview.length}}">
+            {{#each hintsPreview}}
+                <div {{#if (ne @index 0)}} class="d-none" {{/if}} data-hint-nr="{{inc @index}}">{{{@this}}}</div>
+            {{/each}}
+            {{#if (gt hintsPreview.length 1)}}
+                <button type="button" class="show-next-hint-btn btn btn-link p-0">Vezi următoarea indicație</button>
+            {{/if}}
+    </div>
+{{/if}}
+
+{{#if answerPreview}}
+    <div class="answer-div d-none mt-2">
+        {{{@this}}}
+    </div>
+{{/if}}
+
+{{#if solutionPreview}}
+    <div class="solution-div d-none">
+        <div class="fw-bold mt-2">Soluție:</div>
+        <div>
+            {{{solutionPreview}}}
+        </div>
+    </div>
+{{/if}}

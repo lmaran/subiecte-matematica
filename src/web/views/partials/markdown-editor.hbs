@@ -1,0 +1,124 @@
+<section
+    class="markdown-editor"
+    data-markdown-editor
+    data-markdown-editor-layout="{{#if (eq layout "vertical")}}vertical{{else}}horizontal{{/if}}"
+    data-markdown-editor-preview-url="{{previewUrl}}"
+    data-markdown-editor-upload-image-url="{{uploadImageUrl}}"
+    data-markdown-editor-upload-attachment-url="{{uploadAttachmentUrl}}"
+    data-markdown-editor-fullscreen-enabled="{{#unless (eq fullscreenEnabled false)}}true{{else}}false{{/unless}}"
+    data-markdown-editor-full-window-default="{{#if fullWindow}}true{{else}}false{{/if}}"
+    data-markdown-editor-show-markdown="{{#unless (eq showMarkdown false)}}true{{else}}false{{/unless}}"
+    data-markdown-editor-show-preview="{{#unless (eq showPreview false)}}true{{else}}false{{/unless}}"
+    data-markdown-editor-resize-enabled="{{#unless (eq resizeEnabled false)}}true{{else}}false{{/unless}}"
+    data-markdown-editor-vertical-textarea-height="{{#if verticalTextareaHeight}}{{verticalTextareaHeight}}{{else}}100{{/if}}"
+    style="--markdown-editor-inline-max-height: {{#if editorHeight}}{{editorHeight}}{{else}}400{{/if}}px;"
+>
+    <div class="markdown-editor__toolbar {{#if (eq showToolbar false)}}d-none{{/if}}" data-markdown-editor-toolbar>
+        <div class="btn-group btn-group-sm" role="toolbar" aria-label="Markdown format">
+            <button type="button" class="btn btn-outline-secondary" data-markdown-editor-command="bold" title="Îngroșat (Ctrl + B / Cmd + B)" aria-label="Îngroșat">
+                <i class="bi bi-type-bold"></i>
+            </button>
+            <button type="button" class="btn btn-outline-secondary" data-markdown-editor-command="italic" title="Cursiv (Ctrl + I / Cmd + I)" aria-label="Cursiv">
+                <i class="bi bi-type-italic"></i>
+            </button>
+            <button type="button" class="btn btn-outline-secondary" data-markdown-editor-command="strikethrough" title="Tăiat (Ctrl + S / Cmd + S)" aria-label="Tăiat">
+                <i class="bi bi-type-strikethrough"></i>
+            </button>
+            <button type="button" class="btn btn-outline-secondary" data-markdown-editor-command="insert-header" title="Antet" aria-label="Antet">
+                <span class="fw-bold">H</span>
+            </button>
+            <button type="button" class="btn btn-outline-secondary" data-markdown-editor-command="unordered-list" title="Listă neordonată (Ctrl + U / Cmd + U)" aria-label="Listă neordonată">
+                <i class="bi bi-list-ul"></i>
+            </button>
+            <button type="button" class="btn btn-outline-secondary" data-markdown-editor-command="ordered-list" title="Listă ordonată (Ctrl + O / Cmd + O)" aria-label="Listă ordonată">
+                <i class="bi bi-list-ol"></i>
+            </button>
+            <button type="button" class="btn btn-outline-secondary" data-markdown-editor-command="quote" title="Citat" aria-label="Citat">
+                <i class="bi bi-quote"></i>
+            </button>
+            <button type="button" class="btn btn-outline-secondary" data-markdown-editor-command="center" title="Aliniază central" aria-label="Aliniază central">
+                <i class="bi bi-text-center"></i>
+            </button>
+            <button type="button" class="btn btn-outline-secondary" data-markdown-editor-command="right" title="Aliniază dreapta" aria-label="Aliniază dreapta">
+                <i class="bi bi-text-right"></i>
+            </button>
+            <button type="button" class="btn btn-outline-secondary" data-markdown-editor-command="inline-code" title="Cod inline (Ctrl + E / Cmd + E)" aria-label="Cod inline">
+                <i class="bi bi-code"></i>
+            </button>
+            <button type="button" class="btn btn-outline-secondary" data-markdown-editor-command="block-code" title="Bloc de cod" aria-label="Bloc de cod">
+                <i class="bi bi-code-slash"></i>
+            </button>
+            <button type="button" class="btn btn-outline-secondary" data-markdown-editor-command="insert-link" title="Adaugă link (Ctrl + K / Cmd + K)" aria-label="Adaugă link">
+                <i class="bi bi-link-45deg"></i>
+            </button>
+            <button type="button" class="btn btn-outline-secondary" data-markdown-editor-command="insert-exercise" title="Exercițiu" aria-label="Exercițiu">
+                <span class="fw-bold">E</span>
+            </button>
+            <button type="button" class="btn btn-outline-secondary" data-markdown-editor-command="insert-image" title="Imagine" aria-label="Imagine">
+                <i class="bi bi-image"></i>
+            </button>
+            <button type="button" class="btn btn-outline-secondary" data-markdown-editor-command="insert-attachment" title="Adaugă fișier" aria-label="Adaugă fișier">
+                <i class="bi bi-paperclip"></i>
+            </button>
+            <button type="button" class="btn btn-outline-secondary" data-markdown-editor-command="insert-table" title="Tabel" aria-label="Tabel">
+                <i class="bi bi-table"></i>
+            </button>
+            <button type="button" class="btn btn-outline-secondary" data-markdown-editor-command="insert-horizontal-rule" title="Linie orizontală" aria-label="Linie orizontală">
+                <i class="bi bi-dash"></i>
+            </button> 
+        </div>
+
+        <div class="btn-group btn-group-sm" role="toolbar" aria-label="Markdown editor options">
+            <button
+                type="button"
+                class="btn btn-outline-secondary"
+                data-markdown-editor-layout-toggle
+                title="Dispunere"
+                aria-pressed="{{#if (eq layout "vertical")}}true{{else}}false{{/if}}"
+            >
+                <i
+                    class="bi {{#if (eq layout "vertical")}}bi-distribute-vertical{{else}}bi-layout-split{{/if}}"
+                    data-markdown-editor-layout-icon
+                ></i>
+            </button>
+            <button
+                type="button"
+                class="btn btn-outline-secondary {{#if (eq fullscreenEnabled false)}}d-none{{/if}}"
+                data-markdown-editor-fullscreen-toggle
+                title="Fereastră completă"
+                aria-pressed="{{#if fullWindow}}true{{else}}false{{/if}}"
+            >
+                <i
+                    class="bi {{#if fullWindow}}bi-fullscreen-exit{{else}}bi-arrows-fullscreen{{/if}}"
+                    data-markdown-editor-fullscreen-icon
+                ></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="markdown-editor__body" data-markdown-editor-body>
+        <div class="markdown-editor__panel markdown-editor__panel--markdown" data-markdown-editor-panel="markdown">
+            <textarea
+                {{#if name}}name="{{name}}"{{/if}}
+                {{#if id}}id="{{id}}"{{/if}}
+                class="form-control markdown-editor__textarea"
+                data-markdown-editor-input
+                rows="{{#if horizontalTextareaRows}}{{horizontalTextareaRows}}{{else}}8{{/if}}"
+                {{#if placeholder}}placeholder="{{placeholder}}"{{/if}}
+                {{#if readonly}}readonly{{/if}}
+                {{#if disabled}}disabled{{/if}}
+                spellcheck="false"
+            >{{value}}</textarea>
+        </div>
+
+        <div class="markdown-editor__resize-bar" data-markdown-editor-separator role="separator" title="Redimensionează">
+            <span></span>
+        </div>
+
+        <div class="bg-body-tertiary markdown-editor__panel markdown-editor__panel--preview" data-markdown-editor-panel="preview" style="min-height: 40px;" data-markdown-editor-preview>
+            {{{previewHtml}}}
+        </div>
+    </div>
+
+    <footer class="markdown-editor__footer" data-markdown-editor-footer></footer>
+</section>

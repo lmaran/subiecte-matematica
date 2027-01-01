@@ -1,0 +1,30 @@
+{{!-- Reusable "three dots" actions dropdown for entity detail pages.
+    Params: editUrl, moveUrl, jsonUrl, printOnClick, deleteUrl, deleteConfirmMessage --}}
+<div class="dropdown">
+    <button type="button" class="btn btn-light btn-sm py-0 px-2" data-bs-toggle="dropdown" aria-expanded="false" title="Acțiuni">
+        <i class="bi bi-three-dots fs-5"></i>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+        {{#if editUrl}}
+        <li><a class="dropdown-item" href="{{editUrl}}"><i class="bi bi-pencil me-2"></i>Modifică</a></li>
+        {{/if}}
+        {{#if moveUrl}}
+        <li><a class="dropdown-item" href="{{moveUrl}}"><i class="bi bi-arrows-move me-2"></i>Mută</a></li>
+        {{/if}}
+        {{#if jsonUrl}}
+        <li><a class="dropdown-item" href="{{jsonUrl}}"><i class="bi bi-braces me-2"></i>Json</a></li>
+        {{/if}}
+        {{#if printOnClick}}
+        <li><button type="button" class="dropdown-item" onclick="{{printOnClick}}"><i class="bi bi-printer me-2"></i>Tipărește</button></li>
+        {{/if}}
+        {{#if deleteUrl}}
+        <li><hr class="dropdown-divider"></li>
+        <li>
+            <form method="POST" action="{{deleteUrl}}" onsubmit="return confirm('{{deleteConfirmMessage}}');">
+                <input type="hidden" name="_csrf" value="{{@root.csrfToken}}" />
+                <button type="submit" class="dropdown-item text-danger"><i class="bi bi-trash me-2"></i>Șterge</button>
+            </form>
+        </li>
+        {{/if}}
+    </ul>
+</div>

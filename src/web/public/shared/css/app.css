@@ -1,0 +1,298 @@
+/* Navigation and entity icons */
+.breadcrumb {
+    padding: 2px;
+    background-color: #f5f5f5;
+    color: #337ab7;
+}
+
+.entity-icon {
+    display: inline-block;
+    margin-right: 0.35rem;
+}
+
+.entity-icon-user {
+    color: #f4a261;
+}
+
+.entity-icon-organization {
+    color: grey;
+}
+
+.entity-icon-category {
+    color: orange;
+}
+
+.entity-icon-course {
+    color: grey;
+}
+
+.entity-icon-chapter {
+    color: orange;
+}
+
+.entity-icon-lesson {
+    color: grey;
+}
+
+.entity-icon-exercise {
+    color: orange;
+}
+
+.tree-toggle-btn,
+.tree-toggle-spacer {
+    display: inline-flex;
+    width: 1.25rem;
+    justify-content: center;
+    vertical-align: middle;
+}
+
+.tree-toggle-spacer--leaf-only {
+    width: 0;
+    min-width: 0;
+}
+
+.tree-toggle-btn {
+    line-height: 1;
+    text-decoration: none;
+}
+
+/* Form controls */
+/* Add red star for required fields */
+.required:after {
+    color: #dc3545;
+    content: "*";
+    margin-left: 4px;
+    position: absolute;
+}
+
+.form-control {
+    _border-radius: 0;
+}
+
+/* Password fields use the application's own visibility toggle. */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear,
+input[type="password"]::-webkit-contacts-auto-fill-button,
+input[type="password"]::-webkit-credentials-auto-fill-button {
+    display: none;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* right align labels in forms 
+https://github.com/twbs/bootstrap/issues/20643#issuecomment-325579156 */
+@media (min-width: 768px) {
+    .row > .col-form-label {
+        text-align: right;
+    }
+}
+
+/* Navigation on mobile and tablet */
+@media (max-width: 992px) {
+    #cart-span {
+        margin-right: 14px;
+    }
+
+    .has-cart-items {
+        border-color: red !important;
+    }
+    .has-cart-items .navbar-toggler-icon {
+        background-image: url("data:image/svg+xml;charset=utf8,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke='rgba(255, 0, 0, 0.8)' stroke-width='2' stroke-linecap='round' stroke-miterlimit='10' d='M4 8h24M4 16h24M4 24h24'/%3E%3C/svg%3E");
+    }
+}
+
+/* File uploads and galleries */
+.drop-area.highlight {
+    background: #dddddd;
+}
+
+.gallery img {
+    margin-bottom: 10px;
+    margin-right: 10px;
+    vertical-align: middle;
+}
+
+/* Visibility and feedback transitions */
+.show {
+    opacity: 1;
+}
+.hide {
+    opacity: 0;
+    transition: opacity 400ms;
+}
+
+.show-green {
+    color: green;
+}
+.hide-green {
+    color: black;
+    transition: color 400ms;
+}
+
+/* Third-party rendering overrides */
+/* Overwrite some katex settings */
+.katex-display.fleqn > .katex {
+    padding-left: 0; /* avoid a space on the left in display-mode (commands surrounded by "$$" */
+}
+
+/* Overwrite some highlight.js settings */
+.hljs-title.function_ {
+    _color: #cfcfa0;
+}
+
+/* Buttons and inline actions */
+/* https://stackoverflow.com/a/50931961 */
+.btn-group-xs > .btn,
+.btn-xs {
+    padding: 0px 5px;
+    font-size: 14px;
+    border-radius: 3px;
+}
+
+.inline-action-separator {
+    color: #6c757d;
+    font-weight: 300;
+}
+
+/* Typography */
+h1,
+.h1 {
+    font-size: 1.7rem;
+}
+h2,
+.h2 {
+    font-size: 1.4rem;
+}
+h3,
+.h3 {
+    font-size: 1.2rem;
+}
+h4,
+.h4 {
+    font-size: 1rem;
+}
+h5,
+.h5 {
+    font-size: 0.85rem;
+}
+h6,
+.h6 {
+    font-size: 0.7rem;
+}
+
+/* Home page URLs */
+.url-break {
+    word-break: keep-all;
+    overflow-wrap: normal;
+}
+
+/* Learning navigation and ordering */
+.sibling-navigation-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.875rem;
+}
+
+.sibling-navigation-icon {
+    font-size: 1.1rem;
+    line-height: 1;
+    -webkit-text-stroke: 0.4px currentColor;
+}
+
+.sibling-navigation-button--disabled .sibling-navigation-icon {
+    color: #adb5bd;
+}
+
+.circular-reorder-button {
+    line-height: 1;
+}
+
+/* Exercise content */
+.hints-div p {
+    margin-bottom: 0;
+}
+
+.answer-div p {
+    margin-bottom: 0;
+}
+
+.solution-div img {
+    _max-height: 150px;
+}
+
+/* Remove the margin between an image and the label below it. The original margin comes from the parent of <img>, meaning from <p> */
+#theory-preview-div p:has(img),
+#theory-div p:has(img),
+#statement-preview-div p:has(img),
+#statement-div p:has(img),
+#solution-preview-div p:has(img),
+#solution-div p:has(img) {
+    margin-bottom: 0px;
+}
+
+/* Lesson reading and search */
+.lesson-content-reader {
+    margin-top: 1.5rem;
+    _border: 1px solid #dee2e6;
+    _background: linear-gradient(180deg, #ffffff 0%, #fcfcfd 100%);
+    _box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+}
+
+.lesson-content-reader__body {
+    _padding: 1.5rem;
+    min-height: 18rem;
+    overflow: auto;
+}
+
+.lesson-content-reader__source {
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.lesson-search-excerpt {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    line-height: 1.5;
+    max-height: 6em;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+/* Sheet details */
+.sheet-details-page .markdown-preview-table > .text-center {
+    margin-bottom: 3rem;
+}
+
+/* Print and screen-only visibility */
+@media print {
+    .container {
+        max-width: fit-content;
+        margin: 0 0 0 7mm;
+    }
+
+    .hide-on-print,
+    nav {
+        display: none !important;
+    }
+
+    body {
+        font-size: 0.8rem;
+    }
+
+    section.exercise-list-item {
+        break-inside: avoid;
+    }
+
+    .solution-div img {
+        max-height: 180px;
+    }
+}
+
+@media not print {
+    .hide-on-not-print {
+        display: none;
+    }
+}

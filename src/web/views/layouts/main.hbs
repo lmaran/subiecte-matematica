@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang='ro'>
+
+<head>
+    <base href="/" />
+    <meta charset="utf-8">
+    <title>{{#if pageTitle}}{{pageTitle}}{{else}}Subiecte matematică{{/if}}</title>
+    <meta name="description" content="Cursuri de matematică pentru gimnaziu">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+    
+    <link rel="manifest" href="/site.webmanifest">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/markdown-it-texmath/css/texmath.min.css">
+
+    {{!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/vs2015.css"> --}}
+    {{!-- Maybe the best light theme: --}}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/stackoverflow-light.css">
+
+
+    {{{_sections.head}}}
+    {{!-- keep app.cs at the end because we want it to overwrite all styles above --}}
+    <link rel='stylesheet' , href='/shared/css/app.css' />
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/markdown-it-texmath/texmath.min.js"></script>
+    <script type="importmap">
+        {
+            "imports": {
+                "#web/public/": "/"
+            }
+        }
+    </script>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        window.mermaid = mermaid; // declare as global (TODO: find a better way; If we import from CDN we cannot expose the mermaid object from the minified code)
+    </script>
+
+</head>
+
+<body>
+    <main role="main" class="container">
+
+        <div id="toast-container" class="toast-container position-fixed top-0 end-0 p-3"></div>
+
+        {{#if toastNotification}}
+        <script type="application/json" id="toast-notification-data">{{{toJSON toastNotification}}}</script>
+        {{/if}}
+        
+        {{> navbar}}
+        {{!-- {{> navbar ctx=@root}} --}}
+        {{!-- {{toJSON @root}} --}}
+        {{{body}}}
+    </main>
+</body>
+
+</html>
+
+{{{_sections.script-after}}}
+
+<script type="module" src="/shared/js/tree-table/tree-table.event-binder.js"></script>
+<script type="module" src="/shared/js/notification/notification.event-binder.js"></script>
+
+<script>
+    var bootstrap = bootstrap; // Variables declared with var are attached to window object as global variables, In that way we can access the bootstrap library in modules.
+</script>
+
+{{!-- ensure the javascript is at the bottom of the code in express-handlebars template
+http://stackoverflow.com/a/25307270, http://stackoverflow.com/a/21740214 --}}

@@ -1,0 +1,81 @@
+<div class="row g-2 justify-content-between align-items-start mb-3">
+    <div class="col">
+        <h1 class="mb-1">
+            <i class="bi bi-file-earmark-text entity-icon entity-icon-lesson hide-on-print"></i>
+            {{lessonName}}
+        </h1>
+
+        <p class="mb-0 small text-body-secondary hide-on-print">
+            <span>Lecție</span>
+
+            <span class="ms-2" title="Creat de">
+                <i class="bi bi-person-fill text-primary"></i>
+                {{#if @root.canWrite}}
+                <a class="link-secondary" href="/utilizatori/{{createdById}}">{{createdByDisplayName}}</a>
+                {{else}}
+                <span>{{createdByDisplayName}}</span>
+                {{/if}}
+            </span>
+
+            <span class="ms-2" title="Actualizat la">
+                <i class="bi bi-calendar-date text-danger"></i>
+                {{modifiedAtConfluenceFormatted}}
+            </span>
+        </p>
+    </div>
+
+    {{#if (ne showHeaderActions false)}}
+    <div class="col-auto">
+        <div class="btn-toolbar gap-2 lesson-details-actions hide-on-print" role="toolbar" aria-label="Acțiuni lecție">
+            {{#if showSiblingNavigation}}
+            <div class="btn-group" role="group" aria-label="Navigare între elementele de la același nivel">
+                {{#if previousSiblingUrl}}
+                <a class="btn btn-light btn-sm px-2 sibling-navigation-button" href="{{previousSiblingUrl}}" title="Elementul anterior" aria-label="Elementul anterior">
+                    <i class="bi bi-arrow-left sibling-navigation-icon"></i>
+                </a>
+                {{else}}
+                <a class="btn btn-light btn-sm px-2 sibling-navigation-button sibling-navigation-button--disabled" aria-disabled="true" tabindex="-1" title="Nu există un element anterior la același nivel." aria-label="Indisponibil: nu există un element anterior la același nivel.">
+                    <i class="bi bi-arrow-left sibling-navigation-icon"></i>
+                </a>
+                {{/if}}
+                {{#if nextSiblingUrl}}
+                <a class="btn btn-light btn-sm px-2 sibling-navigation-button" href="{{nextSiblingUrl}}" title="Elementul următor" aria-label="Elementul următor">
+                    <i class="bi bi-arrow-right sibling-navigation-icon"></i>
+                </a>
+                {{else}}
+                <a class="btn btn-light btn-sm px-2 sibling-navigation-button sibling-navigation-button--disabled" aria-disabled="true" tabindex="-1" title="Nu există un element următor la același nivel." aria-label="Indisponibil: nu există un element următor la același nivel.">
+                    <i class="bi bi-arrow-right sibling-navigation-icon"></i>
+                </a>
+                {{/if}}
+            </div>
+            {{/if}}
+            {{#if (and @root.canWrite editUrl)}}
+            {{> entity-actions-menu
+                editUrl=editUrl
+                moveUrl=moveUrl
+                jsonUrl=jsonUrl
+                printOnClick="window.print()"
+                deleteUrl=deleteUrl
+                deleteConfirmMessage="Sigur vrei să ștergi această lecție?"
+            }}
+            {{/if}}
+        </div>
+    </div>
+    {{/if}}
+</div>
+
+{{#if (ne showSectionTabs false)}}
+<div class="d-flex justify-content-between align-items-end mt-3 mb-0 gap-2 border-bottom hide-on-print">
+    <ul class="nav nav-tabs border-0 mb-0" role="tablist" aria-label="Secțiuni lecție">
+        <li class="nav-item" role="presentation">
+            <a class="nav-link {{#if (eq activeTab "theory")}}active{{/if}}" {{#if (eq activeTab "theory")}}aria-current="page"{{/if}} href="{{theoryUrl}}">Teorie</a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a class="nav-link {{#if (eq activeTab "exercises")}}active{{/if}}" {{#if (eq activeTab "exercises")}}aria-current="page"{{/if}} href="{{exercisesUrl}}">{{exercisesTabLabel}}</a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a class="nav-link {{#if (eq activeTab "sheets")}}active{{/if}}" {{#if (eq activeTab "sheets")}}aria-current="page"{{/if}} href="{{sheetsUrl}}">{{sheetsTabLabel}}</a>
+        </li>
+    </ul>
+</div>
+{{/if}}

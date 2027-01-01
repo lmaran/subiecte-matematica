@@ -1,0 +1,41 @@
+<div class="container mt-4">
+
+    {{#if meta.breadcrumbs}}
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb pe-2">
+            {{#each meta.breadcrumbs}}
+            {{#if this.isActive}}
+            <li class="breadcrumb-item active">{{this.label}}</li>
+            {{else}}
+            <li class="breadcrumb-item"><a href="{{this.url}}" title="{{this.title}}">{{this.label}}</a></li>
+            {{/if}}
+            {{/each}}
+        </ol>
+    </nav>
+    {{/if}}
+
+    <h1 class="mb-1">
+        <i class="bi {{data.icon}} entity-icon {{data.entityIconClass}}"></i>
+        {{meta.title}}
+    </h1>
+
+    {{#if data.subtitle}}
+    <p class="mb-3 small text-body-secondary">
+        <span>{{data.subtitle.typeLabel}}</span>
+
+        <span class="ms-2" title="Creat de">
+            <i class="bi bi-person-fill text-primary"></i>
+            <a class="link-secondary" href="/utilizatori/{{data.subtitle.createdBy}}">{{data.subtitle.createdByDisplayName}}</a>
+        </span>
+
+        <span class="ms-2" title="Actualizat la">
+            <i class="bi bi-calendar-date text-danger"></i>
+            {{data.subtitle.modifiedAtConfluenceFormatted}}
+        </span>
+    </p>
+    {{else}}
+    <div class="mb-3"></div>
+    {{/if}}
+
+    <pre><code class="hljs language-json">{{{data.prettyJson}}}</code></pre>
+</div>

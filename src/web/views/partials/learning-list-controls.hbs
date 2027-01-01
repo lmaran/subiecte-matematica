@@ -1,0 +1,46 @@
+<div class="row align-items-center justify-content-between g-3 mt-1 mb-3">
+    <div class="col-12 col-lg-5 col-xl-4">
+        <form method="get" action="{{actions.listUrl}}" class="d-flex flex-wrap flex-sm-nowrap align-items-center gap-2" role="search">
+            <label for="{{searchFieldId}}" class="text-nowrap">Căutare</label>
+            {{#if singleSearchField}}
+            <input type="hidden" name="searchField" value="{{search.field}}">
+            {{else}}
+            <select id="{{searchFieldId}}" name="searchField" class="form-select form-select-sm w-auto" aria-label="Criteriu de căutare">
+                {{#each search.options}}
+                <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+                {{/each}}
+            </select>
+            {{/if}}
+            <input {{#if singleSearchField}}id="{{searchFieldId}}"{{/if}} type="search" name="query" value="{{search.query}}" maxlength="500" class="form-control form-control-sm flex-grow-1" style="width: 4rem; min-width: 4rem;" aria-label="Text de căutat">
+            <input type="hidden" name="page" value="1">
+            <input type="hidden" name="limit" value="{{paging.limit}}">
+            <button type="submit" class="btn btn-sm btn-outline-primary" title="Caută" aria-label="Caută"><i class="bi bi-search"></i></button>
+        </form>
+    </div>
+    <div class="col-12 col-lg-5 col-xl-4">
+        <div class="d-flex align-items-center justify-content-lg-end gap-2 text-nowrap overflow-x-auto">
+            <form method="get" action="{{actions.listUrl}}" class="d-flex align-items-center gap-2" data-organization-pagination-form>
+                <input type="hidden" name="page" value="1">
+                <input type="hidden" name="searchField" value="{{search.field}}">
+                <input type="hidden" name="query" value="{{search.query}}">
+                <select name="limit" class="form-select form-select-sm w-auto" aria-label="{{pageSizeLabel}}" data-organization-page-limit>
+                    {{#each paging.options}}
+                    <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+                    {{/each}}
+                </select>
+                <noscript><button type="submit" class="btn btn-sm btn-outline-primary">Aplică</button></noscript>
+            </form>
+            <span aria-live="polite">{{paging.start}}-{{paging.end}} din {{paging.total}}</span>
+            {{#if paging.previousUrl}}
+            <a class="btn btn-sm btn-outline-secondary" href="{{paging.previousUrl}}" aria-label="Pagina precedentă"><i class="bi bi-chevron-left"></i></a>
+            {{else}}
+            <button type="button" class="btn btn-sm btn-outline-secondary" disabled aria-label="Pagina precedentă"><i class="bi bi-chevron-left"></i></button>
+            {{/if}}
+            {{#if paging.nextUrl}}
+            <a class="btn btn-sm btn-outline-secondary" href="{{paging.nextUrl}}" aria-label="Pagina următoare"><i class="bi bi-chevron-right"></i></a>
+            {{else}}
+            <button type="button" class="btn btn-sm btn-outline-secondary" disabled aria-label="Pagina următoare"><i class="bi bi-chevron-right"></i></button>
+            {{/if}}
+        </div>
+    </div>
+</div>

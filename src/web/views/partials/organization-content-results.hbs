@@ -1,0 +1,14 @@
+{{#if data.items.length}}
+<div class="mt-4">
+    {{#each data.items}}
+    <article class="mb-4" style="max-width: 52rem;">
+        <h2 class="fs-6 fw-normal mb-1"><a href="{{url}}">{{name}}</a> <span>({{modifiedAtFormatted}})</span></h2>
+        {{#if excerpt}}
+        <p class="text-body-secondary mb-0 lesson-search-excerpt">{{excerpt}}</p>
+        {{/if}}
+    </article>
+    {{/each}}
+</div>
+{{else}}
+<div class="text-center text-body-secondary">{{emptyMessage}}</div>
+{{/if}}

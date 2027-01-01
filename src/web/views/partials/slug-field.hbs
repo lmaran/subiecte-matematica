@@ -1,0 +1,22 @@
+<div class="row mb-3" data-slug-form data-slug-source="{{sourceFieldId}}" data-slug-target="{{field.name}}">
+    <label for="{{field.name}}" class="col-md-3 col-form-label {{#if field.isRequired}}required{{/if}}">{{field.label}}</label>
+    <div class="col-md-7">
+        <div class="d-grid gap-2 d-md-flex align-items-start">
+            <div class="input-group">
+                <span class="input-group-text bg-light text-body-secondary">{{slugPrefix}}</span>
+                <input
+                    type="text"
+                    name="{{field.name}}"
+                    id="{{field.name}}"
+                    value="{{field.value}}"
+                    class="form-control {{#if field.errorMessage}}is-invalid{{/if}}"
+                    {{#if field.hasFocus}}autofocus{{/if}}
+                />
+            </div>
+            <button type="button" class="btn btn-outline-secondary text-nowrap" data-slug-generate>
+                Generează adresa
+            </button>
+        </div>
+        {{#if field.errorMessage}}<div class="invalid-feedback d-block">{{field.errorMessage}}</div>{{/if}}
+    </div>
+</div>
