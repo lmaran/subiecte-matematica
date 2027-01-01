@@ -1,59 +1,48 @@
-// {
-//   "compilerOptions": {
-//     "types": ["node"]
-//   }
-// }
-
 {
-  "compilerOptions": {
-    /* Target & runtime */
-    "target": "ES2024",
-    "lib": ["ES2024"],
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
+    "compilerOptions": {
+        /* Target & runtime */
+        "target": "ES2024",
+        "lib": ["ES2024"],
+        "module": "nodenext",
+        "moduleResolution": "nodenext",
 
-    /* Paths for compiler*/
-    "rootDir": "src",
-    "outDir": "dist",
+        /* Paths for compiler*/
+        "rootDir": "src",
+        "outDir": "dist",
 
-    /* Paths for module resolution*/
-    "paths": {
-      "#src/*": ["./src/*"],
-      "#scripts/*": ["./scripts/*"],
-      "#application/*": ["./src/application/*"],
-      "#infrastructure/*": ["./src/infrastructure/*"],
-      "#web/*": ["./src/web/*"],
-      "#api/*": ["./src/api/*"],
-      "#shared/*": ["./src/shared/*"]
+        /* Paths for module resolution*/
+        "paths": {
+            "#src/*": ["./src/*"],
+            "#scripts/*": ["./scripts/*"],
+            "#application/*": ["./src/application/*"],
+            "#infrastructure/*": ["./src/infrastructure/*"],
+            "#web/*": ["./src/web/*"],
+            "#api/*": ["./src/api/*"],
+            "#shared/*": ["./src/shared/*"]
+        },
+
+        /* JS → TS progressive */
+        "allowJs": true,
+        "checkJs": false,
+
+        /* Type safety */
+        "strict": true,
+        "noImplicitAny": false,
+        "noUncheckedIndexedAccess": true /* previne acces invalid în obiecte / array-uri */,
+        "exactOptionalPropertyTypes": true /* prevents incorrect updates and DTOs */,
+
+        /* Interop */
+        "forceConsistentCasingInFileNames": true,
+
+        /* Build performance */
+        "incremental": true,
+        "tsBuildInfoFile": ".tsbuildinfo",
+        "skipLibCheck": true,
+
+        /* Output */
+        "sourceMap": true,
+        "declaration": false
     },
-
-    /* JS → TS progressive */
-    "allowJs": true,
-    "checkJs": false,
-
-    /* Type safety */
-    "strict": true,
-    "noImplicitAny": false,
-    "noUncheckedIndexedAccess": true /* previne acces invalid în obiecte / array-uri */,
-    "exactOptionalPropertyTypes": true /* prevents incorrect updates and DTOs */,
-
-    /* Interop */
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
-
-    /* Build performance */
-    "incremental": true,
-    "tsBuildInfoFile": ".tsbuildinfo",
-    "skipLibCheck": true,
-
-    /* Output */
-    "sourceMap": true,
-    "declaration": false
-  },
-  "watchOptions": {
-    "excludeFiles": ["**/node_modules/**", "**/dist/**"],
-    "excludeDirectories": ["**/node_modules", "**/dist"]
-  },
-  "include": ["src/**/*"],
-  "exclude": ["node_modules", "dist", "src/**/public/**"]
+    "include": ["src/**/*"],
+    "exclude": ["src/**/public/**"]
 }

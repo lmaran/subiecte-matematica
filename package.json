@@ -4,8 +4,8 @@
     "description": "",
     "type": "module",
     "scripts": {
-        "dev": "tsx watch --clear-screen=false --conditions=development --env-file=.env --exclude=**/node_modules/** --exclude=**/dist/** src/server.ts",
-        "dev-typecheck": "concurrently --raw \"tsc --noEmit --watch\" \"npm run dev\"",
+        "dev": "tsx watch --clear-screen=false --conditions=development --env-file=.env src/server.ts",
+        "dev-typecheck": "concurrently --raw \"tsc --noEmit --watch --preserveWatchOutput\" \"npm run dev\"",
         "dev:build": "npm run build && npm run start",
         "build": "npm run clean && tsc && npm run copy-assets && npm run verify-assets",
         "start": "node --env-file=.env dist/server.js",
