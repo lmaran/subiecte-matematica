@@ -3,7 +3,7 @@ import FormData from "form-data";
 import Mailgun from "mailgun.js";
 
 // From Infrastructure
-import config from "#infrastructure/config/config.js";
+import config from "#infrastructure/runtime/config.js";
 
 type SendEmailParams = {
     from?: string;

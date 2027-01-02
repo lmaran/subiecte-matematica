@@ -3,7 +3,7 @@ import { escapeHelper } from "#src/web/shared/helpers/escape.helper.js";
 
 // From Infrastructure
 import { getMailgunClient } from "#infrastructure/email/mailgun/mailgun.client.js";
-import config from "#infrastructure/config/config.js";
+import config from "#infrastructure/runtime/config.js";
 import { EMAIL_INFRA_ERROR_CODES, emailInfraErr } from "#infrastructure/errors/email.errors.js";
 
 // From Shared

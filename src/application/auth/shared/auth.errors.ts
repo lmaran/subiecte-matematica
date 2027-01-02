@@ -1,0 +1,117 @@
+// From Application
+import { createAppErrorFactory, type AppErrorFactory } from "#application/shared/app-error.factory.js";
+import { USER_ERROR_CODES, USER_ERROR_CODE_DETAILS } from "#application/user/shared/user.errors.js";
+
+// From Shared
+import { ERROR_TYPES, type ErrorType } from "#shared/errors/error-types.js";
+
+export const AUTH_ERROR_CODES = {
+    AUTH_CURRENT_PASSWORD_INVALID: "AUTH_CURRENT_PASSWORD_INVALID",
+    AUTH_PASSWORD_UPDATE_FAILED: "AUTH_PASSWORD_UPDATE_FAILED",
+    INVALID_CURRENT_PASSWORD: "INVALID_CURRENT_PASSWORD",
+    AUTH_SIGNUP_CODE_INVALID: "AUTH_SIGNUP_CODE_INVALID",
+    AUTH_SIGNUP_CONFIRMATION_TOKEN_NOT_FOUND: "AUTH_SIGNUP_CONFIRMATION_TOKEN_NOT_FOUND",
+    AUTH_SIGNUP_CONFIRMATION_TOKEN_EXPIRED: "AUTH_SIGNUP_CONFIRMATION_TOKEN_EXPIRED",
+    AUTH_SIGNUP_EMAIL_NOT_FOUND: "AUTH_SIGNUP_EMAIL_NOT_FOUND",
+    AUTH_SIGNUP_USER_ALREADY_ACTIVATED: "AUTH_SIGNUP_USER_ALREADY_ACTIVATED",
+    AUTH_SIGNUP_USER_INACTIVE: "AUTH_SIGNUP_USER_INACTIVE",
+    AUTH_SIGNUP_USER_NOT_FOUND: "AUTH_SIGNUP_USER_NOT_FOUND",
+    AUTH_PROVIDER_USER_ID_INVALID: "AUTH_PROVIDER_USER_ID_INVALID",
+    AUTH_IDENTITY_ALREADY_LINKED: "AUTH_IDENTITY_ALREADY_LINKED",
+    AUTH_IDENTITY_NOT_FOUND: "AUTH_IDENTITY_NOT_FOUND",
+    AUTH_IDENTITY_LAST_ACTIVE: "AUTH_IDENTITY_LAST_ACTIVE",
+    AUTH_IDENTITY_EMAIL_ALREADY_EXISTS: "AUTH_IDENTITY_EMAIL_ALREADY_EXISTS",
+    AUTH_PASSWORD_INVALID: "AUTH_PASSWORD_INVALID",
+    INVALID_CREDENTIALS: "INVALID_CREDENTIALS",
+    EMAIL_NOT_CONFIRMED: "EMAIL_NOT_CONFIRMED",
+    REFRESH_TOKEN_INVALID: "REFRESH_TOKEN_INVALID",
+    REFRESH_TOKEN_NOT_FOUND: "REFRESH_TOKEN_NOT_FOUND",
+    REFRESH_TOKEN_EXPIRED: "REFRESH_TOKEN_EXPIRED",
+    ACCESS_TOKEN_NOT_FOUND: "ACCESS_TOKEN_NOT_FOUND",
+    ACCESS_TOKEN_EXPIRED: "ACCESS_TOKEN_EXPIRED",
+    ACCESS_TOKEN_INVALID: "ACCESS_TOKEN_INVALID",
+    AUTH_SUPERADMIN_ACCESS_DENIED: "AUTH_SUPERADMIN_ACCESS_DENIED",
+    AUTH_RESET_PASSWORD_CONFIRMATION_TOKEN_NOT_FOUND: "AUTH_RESET_PASSWORD_CONFIRMATION_TOKEN_NOT_FOUND",
+    AUTH_RESET_PASSWORD_CONFIRMATION_TOKEN_EXPIRED: "AUTH_RESET_PASSWORD_CONFIRMATION_TOKEN_EXPIRED",
+    AUTH_RESET_PASSWORD_USER_NOT_FOUND: "AUTH_RESET_PASSWORD_USER_NOT_FOUND",
+    AUTH_EMAIL_INVALID: "AUTH_EMAIL_INVALID",
+    USER_INACTIVE: USER_ERROR_CODES.USER_INACTIVE,
+    AUTH_USER_NOT_FOUND: USER_ERROR_CODES.USER_NOT_FOUND,
+} as const;
+
+export type AuthErrorCode = (typeof AUTH_ERROR_CODES)[keyof typeof AUTH_ERROR_CODES];
+
+export const AUTH_ERROR_CODE_DETAILS: Record<AuthErrorCode, { message: string; type: ErrorType }> = {
+    [AUTH_ERROR_CODES.AUTH_CURRENT_PASSWORD_INVALID]: {
+        message: "Parola curentă este obligatorie și trebuie să fie un text",
+        type: ERROR_TYPES.VALIDATION_ERROR,
+    },
+    [AUTH_ERROR_CODES.AUTH_PASSWORD_UPDATE_FAILED]: { message: "Eroare la actualizarea parolei", type: ERROR_TYPES.UNEXPECTED_ERROR },
+    [AUTH_ERROR_CODES.INVALID_CURRENT_PASSWORD]: { message: "Parola curentă este incorectă", type: ERROR_TYPES.VALIDATION_ERROR },
+    [AUTH_ERROR_CODES.AUTH_SIGNUP_CODE_INVALID]: {
+        message: "Codul pentru activarea contului este invalid",
+        type: ERROR_TYPES.VALIDATION_ERROR,
+    },
+    [AUTH_ERROR_CODES.AUTH_SIGNUP_CONFIRMATION_TOKEN_NOT_FOUND]: {
+        message: "Token de confirmare negăsit",
+        type: ERROR_TYPES.NOT_FOUND_ERROR,
+    },
+    [AUTH_ERROR_CODES.AUTH_SIGNUP_CONFIRMATION_TOKEN_EXPIRED]: {
+        message: "Tokenul de confirmare a expirat",
+        type: ERROR_TYPES.VALIDATION_ERROR,
+    },
+    [AUTH_ERROR_CODES.AUTH_SIGNUP_EMAIL_NOT_FOUND]: { message: "Emailul nu a fost găsit", type: ERROR_TYPES.NOT_FOUND_ERROR },
+    [AUTH_ERROR_CODES.AUTH_SIGNUP_USER_ALREADY_ACTIVATED]: { message: "Contul a fost deja activat", type: ERROR_TYPES.CONFLICT_ERROR },
+    [AUTH_ERROR_CODES.AUTH_SIGNUP_USER_INACTIVE]: { message: "Contul este inactiv.", type: ERROR_TYPES.CONFLICT_ERROR },
+    [AUTH_ERROR_CODES.AUTH_SIGNUP_USER_NOT_FOUND]: { message: "Utilizator negăsit", type: ERROR_TYPES.NOT_FOUND_ERROR },
+    [AUTH_ERROR_CODES.AUTH_PROVIDER_USER_ID_INVALID]: {
+        message: "Identificatorul furnizorului este invalid",
+        type: ERROR_TYPES.VALIDATION_ERROR,
+    },
+    [AUTH_ERROR_CODES.AUTH_IDENTITY_ALREADY_LINKED]: {
+        message: "Această identitate este deja asociată unui cont",
+        type: ERROR_TYPES.CONFLICT_ERROR,
+    },
+    [AUTH_ERROR_CODES.AUTH_IDENTITY_NOT_FOUND]: {
+        message: "Metoda de autentificare nu a fost găsită",
+        type: ERROR_TYPES.NOT_FOUND_ERROR,
+    },
+    [AUTH_ERROR_CODES.AUTH_IDENTITY_LAST_ACTIVE]: {
+        message: "Nu poți șterge ultima metodă de autentificare activă",
+        type: ERROR_TYPES.CONFLICT_ERROR,
+    },
+    [AUTH_ERROR_CODES.AUTH_IDENTITY_EMAIL_ALREADY_EXISTS]: {
+        message: "Există deja un cont cu această adresă de email",
+        type: ERROR_TYPES.CONFLICT_ERROR,
+    },
+    [AUTH_ERROR_CODES.AUTH_PASSWORD_INVALID]: {
+        message: "Parola este obligatorie și trebuie să fie un text",
+        type: ERROR_TYPES.VALIDATION_ERROR,
+    },
+    [AUTH_ERROR_CODES.INVALID_CREDENTIALS]: { message: "Email sau parolă incorectă", type: ERROR_TYPES.VALIDATION_ERROR },
+    [AUTH_ERROR_CODES.EMAIL_NOT_CONFIRMED]: { message: "Emailul nu a fost verificat.", type: ERROR_TYPES.CONFLICT_ERROR },
+    [AUTH_ERROR_CODES.REFRESH_TOKEN_INVALID]: { message: "Refresh token invalid", type: ERROR_TYPES.VALIDATION_ERROR },
+    [AUTH_ERROR_CODES.REFRESH_TOKEN_NOT_FOUND]: { message: "Refresh token negăsit", type: ERROR_TYPES.NOT_FOUND_ERROR },
+    [AUTH_ERROR_CODES.REFRESH_TOKEN_EXPIRED]: { message: "Refresh token expirat", type: ERROR_TYPES.VALIDATION_ERROR },
+    [AUTH_ERROR_CODES.ACCESS_TOKEN_NOT_FOUND]: { message: "Access token negăsit", type: ERROR_TYPES.NOT_FOUND_ERROR },
+    [AUTH_ERROR_CODES.ACCESS_TOKEN_EXPIRED]: { message: "Access token expirat", type: ERROR_TYPES.VALIDATION_ERROR },
+    [AUTH_ERROR_CODES.ACCESS_TOKEN_INVALID]: { message: "Access token invalid", type: ERROR_TYPES.VALIDATION_ERROR },
+    [AUTH_ERROR_CODES.AUTH_SUPERADMIN_ACCESS_DENIED]: { message: "Nu ai acces la lista globală de utilizatori.", type: ERROR_TYPES.AUTHORIZATION_ERROR },
+    [AUTH_ERROR_CODES.AUTH_RESET_PASSWORD_CONFIRMATION_TOKEN_NOT_FOUND]: {
+        message: "Tokenul de confirmare pentru resetarea parolei nu a fost găsit",
+        type: ERROR_TYPES.VALIDATION_ERROR,
+    },
+    [AUTH_ERROR_CODES.AUTH_RESET_PASSWORD_CONFIRMATION_TOKEN_EXPIRED]: {
+        message: "Tokenul de confirmare pentru resetarea parolei a expirat",
+        type: ERROR_TYPES.VALIDATION_ERROR,
+    },
+    [AUTH_ERROR_CODES.AUTH_RESET_PASSWORD_USER_NOT_FOUND]: {
+        message: "Utilizator negăsit pentru resetarea parolei",
+        type: ERROR_TYPES.NOT_FOUND_ERROR,
+    },
+    [AUTH_ERROR_CODES.AUTH_EMAIL_INVALID]: { message: "Emailul este obligatoriu și trebuie să fie un text", type: ERROR_TYPES.VALIDATION_ERROR },
+    [AUTH_ERROR_CODES.USER_INACTIVE]: USER_ERROR_CODE_DETAILS[USER_ERROR_CODES.USER_INACTIVE],
+    [AUTH_ERROR_CODES.AUTH_USER_NOT_FOUND]: USER_ERROR_CODE_DETAILS[USER_ERROR_CODES.USER_NOT_FOUND],
+};
+
+export const authAppErr: AppErrorFactory<AuthErrorCode> = createAppErrorFactory(AUTH_ERROR_CODE_DETAILS);

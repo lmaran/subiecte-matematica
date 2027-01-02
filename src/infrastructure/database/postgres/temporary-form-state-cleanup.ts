@@ -1,5 +1,5 @@
 // From Infrastructure
-import { temporaryFormStateRepository } from "#infrastructure/database/postgres/repositories/temporary-form-state/temporary-form-state.repository.js";
+import { temporaryFormStateRepository } from "#infrastructure/database/postgres/repositories/form/temporary-form-state/temporary-form-state.repository.js";
 
 let timer: NodeJS.Timeout | undefined;
 let running = false;
@@ -12,7 +12,9 @@ export const startTemporaryFormStateCleanup = async (): Promise<void> => {
     timer = setInterval(() => {
         if (running) return;
         running = true;
-        void temporaryFormStateRepository.deleteExpired().finally(() => { running = false; });
+        void temporaryFormStateRepository.deleteExpired().finally(() => {
+            running = false;
+        });
     }, 60_000);
     timer.unref();
 };

@@ -1,10 +1,10 @@
 import app from "#src/app.js";
 import { connectToPostgres } from "#infrastructure/database/postgres/postgres.client.js";
 import { startTemporaryFormStateCleanup } from "#infrastructure/database/postgres/temporary-form-state-cleanup.js";
-import { initMailgunClient } from "#infrastructure/email/mailgun/mailgun.client.js";
+import { initMailgunClient } from "#infrastructure/integrations/email/mailgun/mailgun.client.js";
 import { setupGracefulShutdown } from "#src/setup-graceful-shutdown.js";
-import config from "#infrastructure/config/config.js";
-import { logger } from "#infrastructure/logging/pino/logger.js";
+import config from "#infrastructure/runtime/config.js";
+import { logger } from "#infrastructure/observability/logging/pino/logger.js";
 import type { Server } from "http";
 import type { Express } from "express-serve-static-core";
 
@@ -22,15 +22,15 @@ export const startHttpServer = (application: Express, port = config.port): Promi
 
 export const startApp = async (): Promise<void> => {
     try {
-        // await connectToPostgres();
-        // await startTemporaryFormStateCleanup();
+        await connectToPostgres();
+        await startTemporaryFormStateCleanup();
 
-        // initMailgunClient();
+        initMailgunClient();
 
         const server = await startHttpServer(app, config.port ?? 3000);
 
         if (config.isDevEnvironment) {
-            const { createBrowserSync } = await import("#infrastructure/hot-reload/browser-sync/browser-sync.js");
+            const { createBrowserSync } = await import("#infrastructure/runtime/browser-sync.js");
             createBrowserSync(config.port).start();
         }
 

@@ -1,6 +1,6 @@
 import express from "express";
 import crypto from "crypto";
-import config from "#infrastructure/config/config.js";
+import config from "#infrastructure/runtime/config.js";
 import webApp from "#web/app-web.js";
 // import apiApp from "#api/app-api.js";
 

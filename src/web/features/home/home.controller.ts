@@ -29,7 +29,7 @@ const getHomePage = async (req: Request, res: Response) => {
             //     : {},
         );
     }
-    return res.render("home/home-private");
+    return res.render("home/home-public");
 };
 
 //     const recentCoursesResult = await homeControllerHelper.loadRecentCourses(req, res);

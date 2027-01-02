@@ -3,8 +3,8 @@ import pg from "pg";
 import type { Pool } from "pg";
 
 // From Infrastructure
-import config from "#infrastructure/config/config.js";
-import { logger } from "#infrastructure/logging/pino/logger.js";
+import config from "#infrastructure/runtime/config.js";
+import { logger } from "#infrastructure/observability/logging/pino/logger.js";
 
 let pool: Pool | undefined;
 

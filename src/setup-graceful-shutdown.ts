@@ -11,7 +11,7 @@ import type { Server } from "node:http";
 // From Infrastructure
 import { closePostgresConnection } from "#infrastructure/database/postgres/postgres.client.js";
 import { stopTemporaryFormStateCleanup } from "#infrastructure/database/postgres/temporary-form-state-cleanup.js";
-import { logger } from "#infrastructure/logging/pino/logger.js";
+import { logger } from "#infrastructure/observability/logging/pino/logger.js";
 
 let server: Server | undefined;
 let isShuttingDown = false;

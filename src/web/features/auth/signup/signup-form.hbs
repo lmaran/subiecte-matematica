@@ -1,0 +1,140 @@
+<div class="container mt-4">
+
+    {{!-- <p>{{toJSON notification}}</p> --}}
+    <h1>{{meta.title}}</h1>
+
+    {{> notification notification=notification}}
+
+    <form
+        method="{{form.method}}"
+        action="{{form.submitUrl}}"
+        id="signupForm"
+        novalidate
+        onsubmit="saveBtn.disabled = true; return true;"
+        data-recaptcha-site-key="{{recaptchaSiteKey}}"
+        data-recaptcha-action="signup"
+        data-recaptcha-required="{{#unless @root.isDevEnvironment}}true{{else}}false{{/unless}}"
+    >
+
+        <!-- LAST NAME -->
+        {{#with fields.lastName}}
+        <div class="row mb-3">
+            <label for="{{name}}" class="col-md-3 col-form-label {{#if isRequired}}required{{/if}}">{{label}}</label>
+            <div class="col-md-7">
+                <input type="text" name="{{name}}" id="{{name}}" value="{{value}}" 
+                    class="form-control {{#if errorMessage}}is-invalid{{/if}}"
+                    {{#if hasFocus}}autofocus {{/if}}
+                />
+                {{#if errorMessage}}
+                <div class="invalid-feedback">{{errorMessage}}</div>
+                {{/if}}
+            </div>
+        </div>
+        {{/with}}
+
+        <!-- FIRST NAME -->
+        {{#with fields.firstName}}
+        <div class="row mb-3">
+            <label for="{{name}}" class="col-md-3 col-form-label {{#if isRequired}}required{{/if}}">{{label}}</label>
+                <div class="col-md-7">
+                <input type="text" name="{{name}}" id="{{name}}" value="{{value}}" 
+                    class="form-control {{#if errorMessage}}is-invalid{{/if}}"
+                    {{#if hasFocus}}autofocus {{/if}}
+                />
+                {{#if errorMessage}}
+                <div class="invalid-feedback">{{errorMessage}}</div>
+                {{/if}}
+            </div>
+        </div>
+        {{/with}}
+
+
+        <!-- EMAIL -->
+        {{#with fields.email}}
+        <div class="row mb-3">
+            <label for="{{name}}" class="col-md-3 col-form-label {{#if isRequired}}required{{/if}}">{{label}}</label>
+            <div class="col-md-7">
+                <input type="email" name="{{name}}" id="{{name}}" value="{{value}}" 
+                    class="form-control {{#if errorMessage}}is-invalid{{/if}}"
+                    autocomplete="username" {{!-- https://www.chromium.org/developers/design-documents/form-styles-that-chromium-understands/ --}}
+                    {{#if hasFocus}}autofocus {{/if}}
+                />
+                {{#if errorMessage}}
+                <div class="invalid-feedback">{{errorMessage}}</div>
+                {{/if}}
+            </div>
+        </div>
+        {{/with}}
+
+        <!-- PASSWORD -->
+        {{#with fields.password}}
+        <div class="row mb-3">
+            <label for="{{name}}" class="col-md-3 col-form-label {{#if isRequired}}required{{/if}}">{{label}}</label>
+            <div class="col-md-7">
+                <div class="input-group has-validation">
+                    <input type="password" name="{{name}}" id="{{name}}" value="{{value}}" 
+                        class="form-control {{#if errorMessage}}is-invalid{{/if}}"
+                        autocomplete="new-password" {{!-- https://www.chromium.org/developers/design-documents/form-styles-that-chromium-understands/ --}}
+                        {{#if hasFocus}}autofocus {{/if}}
+                    />
+
+                    <button
+                        type="button"
+                        class="btn btn-outline-secondary"
+                        data-toggle-password
+                        data-target="{{name}}"
+                        aria-label="Arată parola"
+                        title="Arată parola">
+                        <i class="bi bi-eye"></i>
+                    </button>
+
+                    {{#if errorMessage}}
+                    <div class="invalid-feedback">{{errorMessage}}</div>
+                    {{/if}}
+                </div>
+            </div>
+        </div>
+        {{/with}}
+
+        <!-- AGE -->
+        {{!-- {{#with fields.age}}
+        <div class="row mb-3">
+            <label for="{{name}}" class="col-md-3 col-form-label {{#if isRequired}}required{{/if}}">{{label}}</label>
+            <div class="col-md-7">
+                <input type="text" name="{{name}}" id="{{name}}" value="{{value}}" 
+                    class="form-control {{#if errorMessage}}is-invalid{{/if}}"
+                    {{#if hasFocus}}autofocus {{/if}}
+                />
+                {{#if errorMessage}}
+                <div class="invalid-feedback">{{errorMessage}}</div>
+                {{/if}}
+            </div>
+        </div>
+        {{/with}} --}}
+
+        <!-- CSRF TOKEN -->
+        <input type="hidden" name="_csrf" value="{{@root.csrfToken}}" />
+        <input type="hidden" name="recaptchaToken" />
+
+        <div class="row mb-3">
+            <div class="col-md-7 offset-md-3">
+                <button type="submit" name="saveBtn" class="btn btn-primary">
+                    <i class="bi bi-save"></i>
+                    {{form.submitLabel}}</button>
+                <button type="button" class="btn btn-light" onclick='window.history.back();'>
+                    <i class="bi bi-x"></i>
+                    Renunță</button>
+            </div>
+        </div>
+    
+    </form>
+
+</div>
+
+{{#section "script-after"}}
+<script type="module" src="/features/auth/signup/signup-form.event-binder.js"></script>
+
+{{#unless @root.isDevEnvironment}}
+<script src="https://www.google.com/recaptcha/enterprise.js?render={{recaptchaSiteKey}}"></script>
+{{/unless}}
+{{/section}}
